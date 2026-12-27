@@ -20,6 +20,10 @@ button:active{transform:scale(.97)}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+html,body{height:100%;overflow:hidden}
+.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-block:12px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -34,10 +38,10 @@ header{display:flex;gap:16px;align-items:center;justify-content:space-between;fl
 #q{min-height:46px;width:220px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:0 14px}
 </style>
 <header class="in">
- <div class="brand"><span class="dot"></span><h1>Pulse</h1><small>COVID-19 atlas · unofficial</small></div>
+ <div class="brand"><span class="dot"></span><h1>Pulse</h1><small id="when">COVID-19 atlas · unofficial</small></div>
  <div class="tools">
   <input id="q" list="names" placeholder="Search country" aria-label="Search country" autocomplete="off"><datalist id="names"></datalist>
-  <div class="seg" role="group" aria-label="Metric"><button data-m="c" aria-pressed="true">Cases</button><button data-m="d" aria-pressed="false">Deaths</button><button data-m="v" aria-pressed="false">Vaccination</button></div>
+  <div class="seg" role="group" aria-label="Metric"><button data-m="c" aria-pressed="true">Cases</button><button data-m="d" aria-pressed="false">Deaths</button></div>
   <div class="seg"><button id="up">Update data</button></div><input id="file" type="file" accept=".csv" hidden>
  </div>
 </header>
@@ -47,9 +51,9 @@ header{display:flex;gap:16px;align-items:center;justify-content:space-between;fl
 .kpi span{color:var(--t2);font-size:13px}.kpi b{display:block;font-weight:300;font-size:clamp(22px,3.6vw,42px);line-height:1.3}
 </style>
 <section class="kpis in" style="animation-delay:60ms">
- <div class="kpi"><span>Total confirmed cases</span><b id="kc"></b></div>
- <div class="kpi"><span>Total confirmed deaths</span><b id="kd"></b></div>
- <div class="kpi"><span>Received at least one dose</span><b id="kv"></b></div>
+ <div class="kpi"><span>Confirmed cases</span><b id="kc"></b></div>
+ <div class="kpi"><span>Confirmed deaths</span><b id="kd"></b></div>
+ <div class="kpi"><span>Countries reporting cases</span><b id="kv"></b></div>
 </section>
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}
@@ -84,16 +88,24 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:8px 0 16px}dt
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border:0;padding:0}.layers{position:static;width:max-content;margin-bottom:6px}#q{width:100%}.tools{width:100%}}
 @media(max-width:600px){.wrap{padding:14px 14px 24px}.kpis{grid-template-columns:1fr}.kpi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px}.kpi+.kpi{border:0;border-top:1px solid var(--line);padding-inline-start:2px}.kpi b{font-size:22px}#map{aspect-ratio:1/1}.zoom button{width:44px;height:44px}}
 </style>
+<style>
+.kpis{margin:12px 0}
+main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+.stage{min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+aside{min-height:0;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column}
+[data-list]{flex:1;min-height:0;display:flex;flex-direction:column}
+.row{flex:0 1 44px;min-height:0;overflow:hidden;align-content:center;padding-block:2px}
+@media(max-width:900px){main{grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.zoom{top:8px}}
+@media(max-width:600px){.wrap{padding:10px 12px}.tools{gap:6px}#q{min-height:38px}.seg button{min-height:32px;padding:0 10px}.kpis{grid-template-columns:repeat(3,1fr);margin:8px 0}.kpi{display:block;padding:6px 4px}.kpi+.kpi{border-top:0;border-inline-start:1px solid var(--line);padding-inline-start:8px}.kpi span{font-size:11px;display:block;line-height:1.3}.kpi b{font-size:18px}.zoom button{width:36px;height:36px}.row:nth-of-type(n+6){display:none}}
+</style>
 <main class="in" style="animation-delay:120ms">
  <div class="stage">
   <svg id="map" viewBox="0 20 1010 620" role="img" aria-label="World map"><g id="land"></g><g id="dots"></g></svg>
   <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div>
-  <div class="legend" id="legend"></div>
-  <div class="time"><button id="play">Play</button><input id="t" type="range" min="0" aria-label="Month"><span id="date"></span></div>
  </div>
  <aside id="side"></aside>
 </main>
-<p class="muted" style="margin-top:20px" id="note"></p>
 </div>
 <div id="tip" role="status"></div>
 <style>dialog{margin:auto;max-width:420px;width:calc(100% - 32px);background:#0c0c0e;color:var(--t1);border:1px solid var(--line);border-radius:18px;padding:22px}dialog[open]{animation:in 220ms var(--out)}dialog::backdrop{background:#000c}dialog p{color:var(--t2);margin:6px 0 14px}dialog a{color:var(--t1);overflow-wrap:anywhere}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line)}#pick{background:#f2f2f3;color:#000;font-weight:600}#msg{color:#ff8080}</style>
@@ -119,46 +131,43 @@ const show=v=>metric==='v'?(v?v.toFixed(1)+'%':'No data'):fmt(v);
 const paths={},circles={};
 M.forEach(([id,title,d,x,y])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.dataset.id=id;$('land').append(p);paths[id]=p;
  {const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${x} ${y})`);const c=document.createElementNS(NS,'circle');c.setAttribute('r',10);c.style.transform='scale(0)';g.append(c);$('dots').append(g);circles[id]=c}});
-function setData(n){D=n;last=D.months.length-1;t=last;cum={};for(const k in D.c){const o=D.c[k];cum[k]={c:run(o.c),d:run(o.d),v:o.v}}
- W={c:run(D.world.c),d:run(D.world.d),v:D.world.v};ids=Object.keys(D.c).filter(i=>geo[i]);
+const START='2026-12';let months=[],series={};
+function setData(n){D=n;const s=D.months.findIndex(m=>m>=START),has=s>=0;months=has?D.months.slice(s):[START];last=months.length-1;t=last;cum={};series={};
+ for(const k in D.c){const o=D.c[k];series[k]={c:has?o.c.slice(s):[0],d:has?o.d.slice(s):[0]};cum[k]={c:run(series[k].c),d:run(series[k].d),v:o.v}}
+ const sum=m=>months.map((x,i)=>Object.values(cum).reduce((a,k)=>a+k[m][i],0));
+ W={c:sum('c'),d:sum('d')};ids=Object.keys(D.c).filter(i=>geo[i]);
  $('names').replaceChildren(...ids.map(i=>{const o=document.createElement('option');o.value=name(i);return o}));
- $('t').max=last;$('t').value=t;$('side').dataset.cur='';
- const f=new Date(D.months[last]+'-01').toLocaleDateString('en',{month:'long',year:'numeric'});
- $('note').textContent=`Cases and deaths as reported to WHO, through ${f}. Source: ${source}. Vaccination figures show the latest reported values, which can be years old. Confirmed counts are usually lower than real ones. Map borders imply no political position.`}
+ $('side').dataset.cur='';
+ $('when').textContent=has?`Since December 2026 · Data: WHO${D.updated?' · updated '+D.updated:''}`:'Waiting for data from December 2026';}
 const shown={};
-function count(el,to,f){const from=shown[el.id]||0;shown[el.id]=to;cancelAnimationFrame(el.raf);if(calm||timer){el.textContent=f(to);return}
- const s=performance.now();const step=n=>{const k=Math.min(1,(n-s)/500),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el.raf=requestAnimationFrame(step)};el.raf=requestAnimationFrame(step)}
-
+function count(el,to,f){const from=shown[el.id]||0;shown[el.id]=to;cancelAnimationFrame(el.raf);if(calm){el.textContent=f(to);return}
+ const s=performance.now();const step=n=>{const k=Math.min(1,Math.max(0,(n-s)/500)),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el.raf=requestAnimationFrame(step)};el.raf=requestAnimationFrame(step)}
 function draw(){
- const max=metric==='v'?100:Math.max(1,...ids.map(i=>cum[i][metric][last]));
+ const max=Math.max(metric==="c"?1000:50,...ids.map(i=>cum[i][metric][last]));
  for(const id in paths)paths[id].classList.toggle('sel',id===sel);
- for(const id in circles){const r=val(id)?(metric==='v'?val(id)/100*7:1.5+Math.sqrt(val(id)/max)*26):0;circles[id].style.transform=`scale(${r/10/Math.sqrt(view.k)})`}
- const [y,m]=D.months[t].split('-');$('date').textContent=new Date(y,m-1).toLocaleDateString('en',{month:'short',year:'numeric'});
- count($('kc'),W.c[t],full);count($('kd'),W.d[t],full);count($('kv'),W.v[t],full);
- $('legend').textContent=metric==='v'?'Circle size shows the share of people vaccinated':'Circle area grows with the number of '+(metric==='c'?'cases':'deaths');
+ for(const id in circles){const r=val(id)>0?2.5+Math.sqrt(val(id)/max)*20:0;circles[id].style.transform=`scale(${r/10/Math.sqrt(view.k)})`}
+ count($('kc'),W.c[last],full);count($('kd'),W.d[last],full);count($('kv'),ids.filter(i=>cum[i].c[last]>0).length,full);
  ring();side();
 }
 function ring(){let r=$('ring');if(r)r.parentNode.remove();if(!sel)return;const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${geo[sel].x} ${geo[sel].y})`);const c=document.createElementNS(NS,'circle');c.id='ring';c.setAttribute('r',14/view.k);g.append(c);$('dots').append(g)}
 
-const title={c:'Monthly cases',d:'Monthly deaths',v:'Vaccination coverage'};
+const title={c:'Monthly cases',d:'Monthly deaths'};
 function side(){
  const el=$('side');
- if(!sel){const top=ids.filter(i=>metric!=='v'||D.c[i].p>1e6).sort((a,b)=>val(b)-val(a)).slice(0,10),mx=val(top[0])||1;
-  if(!el.querySelector('[data-list]')||el.dataset.cur!==metric){el.dataset.cur=metric;el.innerHTML=`<div data-list><h2>${metric==='v'?'Highest vaccination (over 1M people)':'Top 10 countries'}</h2>`+Array(10).fill('<button class="row"><span></span><span></span><span class="bar"></span></button>').join('')+'</div>'}
-  el.querySelectorAll('.row').forEach((r,i)=>{const id=top[i];r.dataset.id=id;r.children[0].textContent=name(id);r.children[1].textContent=show(val(id));r.children[2].style.transform=`scaleX(${val(id)/mx})`});return}
- el.dataset.cur='';const o=D.c[sel];
+ if(!sel){const top=ids.filter(i=>val(i)>0).sort((a,b)=>val(b)-val(a)).slice(0,10),mx=val(top[0])||1;
+  el.innerHTML=`<div data-list><h2>Top countries</h2>${top.length?'':'<p class="muted">Nothing reported since December 2026 yet.</p>'}</div>`;
+  for(const id of top){const r=document.createElement('button');r.className='row';r.dataset.id=id;r.innerHTML='<span></span><span></span><span class="bar"></span>';r.children[0].textContent=name(id);r.children[1].textContent=show(val(id));r.children[2].style.transform=`scaleX(${val(id)/mx})`;el.firstChild.append(r)}return}
+ const o=D.c[sel];
  if(!o){el.innerHTML=`<button id="back">← All countries</button><h2>${name(sel)}</h2><p class="muted">No data for this area.</p>`;return}
- const k=cum[sel],per=v=>o.p?full(v/o.p*1e6):'—';
- const series=metric==='v'?o.v.map(v=>o.p?Math.min(100,v/o.p*100):0):o[metric],mx=metric==='v'?100:Math.max(1,...series);
- const pts=series.map((v,i)=>`${(i/last*300).toFixed(1)},${(108-v/mx*100).toFixed(1)}`).join(' L');
+ const k=cum[sel],per=v=>o.p?(v/o.p*1e6).toFixed(1):'—';
+ let chart='';
+ if(last>0){const a=series[sel][metric],mx=Math.max(1,...a),pts=a.map((v,i)=>`${(i/last*300).toFixed(1)},${(108-v/mx*100).toFixed(1)}`).join(' L');
+  chart=`<h2>${title[metric]}</h2><svg id="spark" viewBox="0 0 300 112" preserveAspectRatio="none" aria-label="${title[metric]}"><path d="M${pts}" fill="none" stroke="#ff3b3b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
  el.innerHTML=`<button id="back">← All countries</button><h2>${name(sel)}</h2><dl>
- <dt>Population</dt><dd class="n">${o.p?full(o.p):'—'}</dd><dt>Cases</dt><dd class="n">${full(k.c[t])}</dd><dt>Deaths</dt><dd class="n">${full(k.d[t])}</dd>
- <dt>Cases per million</dt><dd class="n">${per(k.c[t])}</dd><dt>Deaths per million</dt><dd class="n">${per(k.d[t])}</dd><dt>Vaccinated</dt><dd class="n">${vpct(sel)?vpct(sel).toFixed(1)+'%':'—'}</dd></dl>
- <h2>${title[metric]}</h2><p class="muted">Peak: <span class="n">${metric==='v'?Math.max(...series).toFixed(1)+'%':full(mx)}</span></p>
- <svg id="spark" viewBox="0 0 300 112" preserveAspectRatio="none" aria-label="${title[metric]}"><path d="M0,108 L${pts} L300,108Z" fill="${HUE[metric]}" opacity=".14"/><path d="M${pts}" fill="none" stroke="${HUE[metric]}" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${t/last*300}" x2="${t/last*300}" y1="0" y2="112" stroke="#fff" opacity=".5" vector-effect="non-scaling-stroke"/></svg>
- <div class="muted" style="display:flex;justify-content:space-between;direction:ltr"><span>${D.months[0].slice(0,4)}</span><span>${D.months[last].slice(0,4)}</span></div>`}
+ <dt>Population</dt><dd class="n">${o.p?full(o.p):'—'}</dd><dt>Cases</dt><dd class="n">${full(k.c[last])}</dd><dt>Deaths</dt><dd class="n">${full(k.d[last])}</dd>
+ <dt>Cases per million</dt><dd class="n">${per(k.c[last])}</dd><dt>Deaths per million</dt><dd class="n">${per(k.d[last])}</dd></dl>${chart}`}
 
-const view={x:0,y:20,w:1010,h:620,k:1},narrow=matchMedia('(max-width:600px)').matches,BW=narrow?620:1010;
+const view={x:0,y:20,w:1010,h:620,k:1},BW=1010;
 function apply(){view.w=BW/view.k;view.h=620/view.k;view.x=Math.max(0,Math.min(1010-view.w,view.x));view.y=Math.max(20,Math.min(640-view.h,view.y));$('map').setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`)}
 const pt=(cx,cy)=>new DOMPoint(cx,cy).matrixTransform($('map').getScreenCTM().inverse());
 function zoom(f,p){const k=Math.max(1,Math.min(12,view.k*f));p=p||{x:view.x+view.w/2,y:view.y+view.h/2};const r=view.k/k;view.x=p.x-(p.x-view.x)*r;view.y=p.y-(p.y-view.y)*r;view.k=k;apply();draw()}
@@ -183,12 +192,6 @@ $('zi').onclick=()=>zoom(1.6);$('zo').onclick=()=>zoom(1/1.6);$('zr').onclick=()
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(b.id==='back'?null:b.dataset.id)};
 $('q').onchange=e=>{const id=ids.find(i=>name(i)===e.target.value.trim()||geo[i].title.toLowerCase()===e.target.value.trim().toLowerCase());if(id){pick(id);e.target.value='';e.target.blur()}};
-const range=$('t');
-function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
-range.oninput=()=>{stop();t=+range.value;draw()};
-$('play').onclick=()=>{if(timer)return stop();if(t===last)t=0;$('play').textContent='Pause';timer=setInterval(()=>{range.value=t;draw();if(t===last)stop();else t++},220)};
-if(narrow){view.x=(1010-BW)/2+90;apply()}
-
 // ---- updating ----
 function rows(text){const out=[];let r=[],f='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];
  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
@@ -209,7 +212,7 @@ function fromWHO(text){const [head,...body]=rows(text.replace(/^\uFEFF/,''));con
 const sourceOf=d=>'WHO and Our World in Data, updated automatically'+(d.updated?' on '+d.updated:'');
 $('up').onclick=()=>$('dlg').showModal();
 $('pick').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=fromWHO(await f.text());stop();source='WHO file imported in this browser';setData(n);draw();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=fromWHO(await f.text());source='WHO file imported in this browser';setData(n);draw();
  try{localStorage.setItem('pulse-data',JSON.stringify(n))}catch(x){}$('dlg').close()}catch(x){$('msg').textContent=x.message}e.target.value=''};
 $('reset').onclick=()=>{try{localStorage.removeItem('pulse-data')}catch(x){}location.reload()};
 setData(D);
@@ -218,7 +221,7 @@ setData(D);
  try{const l=JSON.parse(localStorage.getItem('pulse-data'));if(l&&l.months.at(-1)>(got||D).months.at(-1)){got=l;source='WHO file imported in this browser'}}catch(x){}
  if(got){setData(got);draw()}})();
 setInterval(async()=>{try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)return;const n=await r.json();
- if(n.updated!==D.updated&&!timer){const keep=t<last?D.months[t]:null;source=sourceOf(n);setData(n);if(keep){t=D.months.indexOf(keep);$('t').value=t}draw()}}catch(x){}},36e5);
+ if(n.updated!==D.updated){source=sourceOf(n);setData(n);draw()}}catch(x){}},36e5);
 draw();
 </script>
 </body>
